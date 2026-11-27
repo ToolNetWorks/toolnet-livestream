@@ -1,0 +1,17 @@
+.env
+.env.*
+.venv
+__pycache__
+.pytest_cache
+.git
+*.pyc
+*.log
+*.pid
+data
+logs
+tests
+docs
+scripts
+deploy
+web.pid
+cloudflared.pid

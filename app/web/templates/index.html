@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1017">
+  <title>ToolNet Universal Live Restream</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">T</div>
+        <div>
+          <h1>ToolNet Universal Live Restream</h1>
+          <p>Đa nguồn · YouTube + TikTok · FFmpeg</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="badge" class="pill">Đang kiểm tra</span>
+        <button id="logout" class="ghost hidden" type="button">Đăng xuất</button>
+      </div>
+    </header>
+
+    <section id="login-screen" class="card login-card hidden">
+      <h2>Đăng nhập quản trị</h2>
+      <p>Trang này điều khiển livestream trên máy chủ. Chỉ chủ hệ thống mới được truy cập.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="password">Mật khẩu</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu quản trị" required>
+        </div>
+        <button class="primary wide" type="submit">Đăng nhập</button>
+      </form>
+      <p id="login-message" class="msg" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="hero">
+        <div>
+          <h2>Điều khiển livestream</h2>
+          <p>Kiểm tra nguồn, chọn đầu ra, rồi bắt đầu. Video được giữ nguyên khung hình dọc 9:16 và phát đến hết nguồn.</p>
+        </div>
+        <div class="hero-state">
+          <span class="eyebrow">Trạng thái phiên</span>
+          <strong id="session-state">IDLE</strong>
+          <small id="session-id">—</small>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div class="stack">
+          <section class="card">
+            <div class="card-head">
+              <h2>A. Nguồn</h2>
+              <span id="source-badge" class="badge">Chưa kiểm tra</span>
+            </div>
+            <div class="field">
+              <label for="source">URL livestream / video nguồn</label>
+              <input id="source" type="url" inputmode="url" autocomplete="off" placeholder="https://x.com/i/broadcasts/... hoặc https://live.douyin.com/..." required>
+              <p class="hint">Hỗ trợ X / Twitter Broadcast, Douyin Live qua Streamlink, YouTube Live/VOD, HLS .m3u8, MP4 và website tương thích yt-dlp/Streamlink.</p>
+            </div>
+            <button id="inspect-btn" class="secondary" type="button">Kiểm tra nguồn</button>
+            <p id="source-message" class="msg" aria-live="polite"></p>
+            <div class="meta-grid" aria-live="polite">
+              <div class="meta"><span>Nền tảng</span><b id="meta-platform">—</b></div>
+              <div class="meta"><span>Trạng thái</span><b id="meta-live">—</b></div>
+              <div class="meta wide-meta"><span>Tên livestream / video</span><b id="meta-title">—</b></div>
+              <div class="meta"><span>Độ phân giải</span><b id="meta-resolution">—</b></div>
+              <div class="meta"><span>FPS</span><b id="meta-fps">—</b></div>
+              <div class="meta"><span>Codec video</span><b id="meta-vcodec">—</b></div>
+              <div class="meta"><span>Codec audio</span><b id="meta-acodec">—</b></div>
+              <div class="meta"><span>Thời lượng</span><b id="meta-duration">—</b></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>B. Đầu ra</h2>
+              <span class="badge">Tối đa 2</span>
+            </div>
+            <label class="dest-toggle">
+              <input id="dest-youtube" type="checkbox" checked>
+              <span><b>YouTube Live</b><small>RTMPS · a.rtmps.youtube.com</small></span>
+            </label>
+            <div id="youtube-fields" class="dest-fields">
+              <div class="field">
+                <label for="youtube-key">YouTube Stream Key</label>
+                <div class="password">
+                  <input id="youtube-key" type="password" minlength="10" autocomplete="off" placeholder="Dán Stream Key YouTube">
+                  <button id="toggle-youtube" class="show-key" type="button">Hiện</button>
+                </div>
+                <p class="hint">Chỉ dùng trong bộ nhớ của phiên phát; không lưu database, không trả lại qua API trạng thái.</p>
+              </div>
+              <button id="validate-youtube" class="secondary small" type="button">Kiểm tra cấu hình YouTube</button>
+              <p id="youtube-message" class="msg" aria-live="polite"></p>
+            </div>
+
+            <label class="dest-toggle">
+              <input id="dest-tiktok" type="checkbox">
+              <span><b>TikTok Live</b><small>RTMP / RTMPS · cần quyền Live RTMP</small></span>
+            </label>
+            <div id="tiktok-fields" class="dest-fields hidden">
+              <div class="field">
+                <label for="tiktok-server">TikTok Server URL</label>
+                <input id="tiktok-server" type="text" inputmode="url" autocomplete="off" placeholder="rtmps://... hoặc rtmp://...">
+              </div>
+              <div class="field">
+                <label for="tiktok-key">TikTok Stream Key</label>
+                <div class="password">
+                  <input id="tiktok-key" type="password" autocomplete="off" placeholder="Dán Stream Key TikTok">
+                  <button id="toggle-tiktok" class="show-key" type="button">Hiện</button>
+                </div>
+              </div>
+              <button id="validate-tiktok" class="secondary small" type="button">Kiểm tra cấu hình TikTok</button>
+              <p id="tiktok-message" class="msg" aria-live="polite"></p>
+              <p class="notice">TikTok chỉ cung cấp RTMP/RTMPS cho tài khoản được cấp quyền Live. Nếu tài khoản chưa có quyền, hãy dùng tính năng Live trong ứng dụng TikTok; công cụ này không tạo hoặc trích xuất Stream Key.</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>C. Cấu hình phát</h2>
+            <div class="settings">
+              <label class="setting" for="video-mode">
+                <span>Chế độ video</span>
+                <select id="video-mode">
+                  <option value="auto">Auto · copy nếu tương thích</option>
+                  <option value="copy">Chỉ copy · lỗi nếu codec không tương thích</option>
+                  <option value="transcode">Transcode H.264 · tốn CPU hơn</option>
+                </select>
+              </label>
+              <div class="setting"><span>Giữ nguyên video dọc 9:16</span><b>Bật</b></div>
+              <div class="setting"><span>Audio</span><b>Copy AAC nếu có, ngược lại AAC 128k</b></div>
+              <div class="setting"><span>Phát đến hết nguồn</span><b>Bật</b></div>
+              <div class="setting"><span>Giới hạn thời gian</span><b>Không</b></div>
+              <div class="setting"><span>Phát lại VOD</span><b>Tốc độ 1x</b></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>D. Điều khiển</h2>
+            <label class="check">
+              <input id="authorized" type="checkbox">
+              <span>Tôi sở hữu hoặc có quyền tiếp sóng nội dung này và chịu trách nhiệm về quyền phát lại trên các nền tảng đã chọn.</span>
+            </label>
+            <div class="actions">
+              <button id="start-btn" class="primary" type="button">Bắt đầu Live</button>
+              <button id="stop-btn" class="danger" type="button" disabled>Dừng Live</button>
+            </div>
+            <p id="action-message" class="msg" aria-live="polite"></p>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card">
+            <div class="card-head">
+              <h2>E. Giám sát</h2>
+              <span id="engine-badge" class="badge">—</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><small>Thời gian video</small><strong id="elapsed">00:00:00</strong></div>
+              <div class="metric"><small>Bitrate</small><strong id="bitrate">—</strong></div>
+              <div class="metric"><small>Tốc độ</small><strong id="speed">—</strong></div>
+              <div class="metric"><small>FPS đầu ra</small><strong id="engine-fps">—</strong></div>
+              <div class="metric"><small>Độ phân giải</small><strong id="resolution">—</strong></div>
+              <div class="metric"><small>Dữ liệu đã gửi</small><strong id="total">—</strong></div>
+              <div class="metric"><small>CPU FFmpeg</small><strong id="cpu">—</strong></div>
+              <div class="metric"><small>RAM FFmpeg</small><strong id="ram">—</strong></div>
+            </div>
+            <div class="dest-status">
+              <h3>Trạng thái đầu ra</h3>
+              <div id="destination-status" class="dest-list">
+                <p class="muted">Chưa có đầu ra.</p>
+              </div>
+              <p class="hint">Mỗi đầu ra có thể dừng hoặc chạy lại riêng trong cùng phiên nguồn. Stream Key được giữ trong bộ nhớ và không nằm trong đối số FFmpeg.</p>
+            </div>
+            <div class="meta-grid compact">
+              <div class="meta"><span>CPU hệ thống</span><b id="system-cpu">—</b></div>
+              <div class="meta"><span>RAM hệ thống</span><b id="system-ram">—</b></div>
+              <div class="meta"><span>Nguồn</span><b id="source-status">—</b></div>
+              <div class="meta"><span>Ghi chú</span><b>Trạng thái đầu ra dựa trên log FFmpeg; chưa xác minh từ API nền tảng.</b></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head log-head">
+              <h2>Nhật ký FFmpeg</h2>
+              <div id="log-tabs" class="tabs" role="tablist">
+                <button class="tab active" type="button" data-tab="all" role="tab">Tất cả</button>
+                <button class="tab" type="button" data-tab="youtube" role="tab">YouTube</button>
+                <button class="tab" type="button" data-tab="tiktok" role="tab">TikTok</button>
+              </div>
+            </div>
+            <pre id="logs" class="logs" role="log" aria-live="off">Chưa có hoạt động.</pre>
+          </section>
+        </div>
+      </div>
+
+      <p class="footer">Không có giới hạn 120 giây. Khi nguồn kết thúc, FFmpeg đóng kết nối và phiên chuyển sang COMPLETED. Nếu nguồn hoặc một đầu ra lỗi, hệ thống không tự phát lại từ đầu để tránh trùng nội dung. Một máy chủ chạy tối đa một phiên đồng thời.</p>
+    </section>
+  </main>
+
+  <dialog id="stop-dialog" class="dialog">
+    <div class="dialog-card">
+      <h2>Dừng phiên phát?</h2>
+      <p>Toàn bộ đầu ra YouTube/TikTok trong phiên này sẽ dừng. Thao tác không tự phát lại khi kết nối lại.</p>
+      <div class="actions">
+        <button id="cancel-stop" class="ghost" type="button">Hủy</button>
+        <button id="confirm-stop" class="danger" type="button">Dừng Live</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

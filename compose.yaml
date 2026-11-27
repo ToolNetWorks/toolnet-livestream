@@ -1,0 +1,33 @@
+services:
+  toolnet-restream:
+    build: .
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 25s
+    ports:
+      - "127.0.0.1:8787:8787"
+    env_file:
+      - .env
+    environment:
+      TOOLNET_BIND: "0.0.0.0"
+      TOOLNET_PORT: "8787"
+      TOOLNET_DATA_DIR: "/app/data"
+      TOOLNET_LOG_DIR: "/app/logs"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m
+    pids_limit: 200
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
